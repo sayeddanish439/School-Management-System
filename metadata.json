@@ -1,0 +1,6 @@
+{
+  "name": "Oakridge School Management System",
+  "description": "Complete production-oriented multi-role school management system for academics, admissions, attendance, exams, fees, library, transport, HR, inventory, and parent communication.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

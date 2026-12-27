@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: oakridge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: oakridge_sms
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${SQL_ADMIN_PASSWORD:-local_dev_change_me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d oakridge_sms"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: oakridge-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP sink
+      - "8025:8025" # Local web inbox
+    mem_limit: 128m
+
+volumes:
+  pgdata:

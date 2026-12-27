@@ -1,0 +1,241 @@
+openapi: 3.1.0
+info:
+  title: Oakridge School Management System API
+  version: 1.0.0
+  description: REST API for multi-role school management backed by PostgreSQL and Drizzle ORM.
+servers:
+  - url: /api
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: Service OK
+  /me:
+    get:
+      summary: Current authenticated user profile, active role, and effective permissions
+      responses:
+        '200':
+          description: User profile returned
+  /dashboard:
+    get:
+      summary: Role-scoped dashboard metrics, attendance trend, notices, and events
+      responses:
+        '200':
+          description: Dashboard summary
+  /admissions:
+    get:
+      summary: List admission applications
+      responses:
+        '200':
+          description: Applications list
+    post:
+      summary: Submit new admission application
+      responses:
+        '201':
+          description: Application created
+  /admissions/{id}/decision:
+    patch:
+      summary: Update admission review/approval decision
+      responses:
+        '200':
+          description: Decision saved
+  /admissions/{id}/enroll:
+    post:
+      summary: Convert an approved applicant into an enrolled student atomically
+      responses:
+        '201':
+          description: Student enrolled
+  /students:
+    get:
+      summary: List students strictly scoped by school and caller role ownership
+      responses:
+        '200':
+          description: Scoped student roster
+    post:
+      summary: Register a new student and guardian
+      responses:
+        '201':
+          description: Student registered
+  /students/import:
+    post:
+      summary: Bulk import students from CSV rows with validation report
+      responses:
+        '200':
+          description: Import summary and row errors
+  /academics/overview:
+    get:
+      summary: Academic years, terms, classes, sections, subjects, classrooms, grading scales, teacher assignments
+      responses:
+        '200':
+          description: Academic metadata
+  /academics/promote:
+    post:
+      summary: Non-destructive student promotion preserving historical enrollments
+      responses:
+        '200':
+          description: Promotion count
+  /timetable:
+    get:
+      summary: Weekly timetable entries
+      responses:
+        '200':
+          description: Timetable list
+    post:
+      summary: Schedule slot with section, teacher, and classroom conflict detection
+      responses:
+        '201':
+          description: Slot created
+        '409':
+          description: Conflict detected
+  /attendance/bulk:
+    post:
+      summary: Mark daily or period attendance for a section
+      responses:
+        '200':
+          description: Attendance saved
+  /exams/{id}/publish:
+    post:
+      summary: Publish and lock exam results with GPA, grades, and class rankings
+      responses:
+        '200':
+          description: Results published
+  /results:
+    get:
+      summary: Published results scoped by role ownership
+      responses:
+        '200':
+          description: Result snapshots
+  /finance/overview:
+    get:
+      summary: Invoices, payments, expenses, and minor-unit summary
+      responses:
+        '200':
+          description: Financial ledger
+  /finance/invoices:
+    post:
+      summary: Issue duplicate-safe student invoice
+      responses:
+        '201':
+          description: Invoice issued
+        '409':
+          description: Duplicate period key prevented
+  /finance/payments:
+    post:
+      summary: Record partial or full payment atomically with idempotency key
+      responses:
+        '201':
+          description: Payment & receipt recorded
+  /finance/refunds:
+    post:
+      summary: Process atomic refund and recalculate invoice balance
+      responses:
+        '201':
+          description: Refund processed
+  /library/overview:
+    get:
+      summary: Book catalog, physical copies, loans, and overdue fines
+      responses:
+        '200':
+          description: Library overview
+  /transport/overview:
+    get:
+      summary: Routes, stops, vehicles, drivers, and student assignments
+      responses:
+        '200':
+          description: Transport overview
+  /hr/overview:
+    get:
+      summary: Leave requests and permission-gated payroll records
+      responses:
+        '200':
+          description: HR overview
+  /inventory/overview:
+    get:
+      summary: School assets and stock movement log
+      responses:
+        '200':
+          description: Inventory overview
+  /communication/overview:
+    get:
+      summary: Notices, parent-teacher conversations, events, and PTM appointments
+      responses:
+        '200':
+          description: Communication overview
+  /audit-logs:
+    get:
+      summary: Append-only school audit trail
+      responses:
+        '200':
+          description: Audit log entries
+  /intelligence/status:
+    get:
+      summary: AI provider status, allowed domains for caller role, and filter options
+      responses:
+        '200':
+          description: Intelligence configuration
+  /intelligence/fees:
+    get:
+      summary: Role-scoped fee analytics (class/section breakdowns, trends, overdue, forecast)
+      responses:
+        '200':
+          description: Fee analytics report
+  /intelligence/academics:
+    get:
+      summary: Role-scoped academic analytics (averages, declining trends, support flags, recommendations)
+      responses:
+        '200':
+          description: Academic analytics report
+  /intelligence/attendance:
+    get:
+      summary: Role-scoped attendance analytics (heatmap, low classes, repeated issues, missing submissions)
+      responses:
+        '200':
+          description: Attendance analytics report
+  /intelligence/operations:
+    get:
+      summary: Cash flow, expenses, collection targets, admissions/capacity, and pending tasks
+      responses:
+        '200':
+          description: Operational intelligence report
+  /intelligence/targets:
+    post:
+      summary: Create or update a monthly/period fee collection target
+      responses:
+        '201':
+          description: Target saved
+  /intelligence/assistant:
+    post:
+      summary: Bilingual (en/ur) read-only AI assistant grounded in authorized DB tools with deterministic fallback
+      responses:
+        '200':
+          description: Assistant response with sources, coverage, and report links
+  /intelligence/drafts:
+    get:
+      summary: List pending and reviewed fee reminder drafts
+      responses:
+        '200':
+          description: Drafts list
+  /intelligence/drafts/fee-reminder:
+    post:
+      summary: Generate a bilingual fee reminder draft awaiting human approval
+      responses:
+        '201':
+          description: Pending draft created
+  /intelligence/drafts/{id}/review:
+    patch:
+      summary: Approve or reject a pending reminder draft with audit log
+      responses:
+        '200':
+          description: Draft reviewed
+
